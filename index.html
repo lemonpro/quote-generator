@@ -9,7 +9,7 @@
     <!-- html2canvas for exporting the image -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;700&family=Playfair+Display:wght@400;500;700&family=Poppins:wght@400;500;700&family=Geist:wght@400;500;700&family=Asap+Sharp:wght@400;500;700&family=Noto+Sans:wght@400;500;700&family=DM+Sans:wght@400;500;700&family=Libre+Baskerville:wght@400;700&family=Rubik:wght@400;500;700&family=Lora:wght@400;500;700&family=Arimo:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;700&family=Playfair+Display:wght@400;500;700&family=Poppins:wght@400;500;700&family=Geist:wght@400;500;700&family=DM+Sans:wght@400;500;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
     
     <style>
         .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -17,13 +17,8 @@
         .font-playfair { font-family: 'Playfair Display', serif; }
         .font-poppins { font-family: 'Poppins', sans-serif; }
         .font-geist { font-family: 'Geist', sans-serif; }
-        .font-asap-sharp { font-family: 'Asap Sharp', sans-serif; }
-        .font-noto-sans { font-family: 'Noto Sans', sans-serif; }
         .font-dm-sans { font-family: 'DM Sans', sans-serif; }
         .font-libre-baskerville { font-family: 'Libre Baskerville', serif; }
-        .font-rubik { font-family: 'Rubik', sans-serif; }
-        .font-lora { font-family: 'Lora', serif; }
-        .font-arimo { font-family: 'Arimo', sans-serif; }
         .preset-swatch {
             border: 1px solid rgba(15, 23, 42, 0.1);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -144,13 +139,8 @@
                     <option value="font-jakarta">Plus Jakarta Sans</option>
                     <option value="font-playfair">Playfair Display</option>
                     <option value="font-geist">Geist</option>
-                    <option value="font-asap-sharp">Asap Sharp</option>
-                    <option value="font-noto-sans">Noto Sans</option>
                     <option value="font-dm-sans">DM Sans</option>
                     <option value="font-libre-baskerville">Libre Baskerville</option>
-                    <option value="font-rubik">Rubik</option>
-                    <option value="font-lora">Lora</option>
-                    <option value="font-arimo">Arimo</option>
                     <option value="font-poppins">Poppins</option>
                 </select>
             </div>
@@ -190,15 +180,13 @@
                     </button>
                 </div>
             </div>
-            <!-- Padding Selector -->
+            <!-- Padding Slider -->
             <div>
-                <label class="block text-sm font-semibold mb-2">Padding</label>
-                <div class="flex gap-2">
-                    <button onclick="setPadding('p-8')" class="flex-1 py-1.5 bg-gray-50 hover:bg-gray-200 border border-gray-200 rounded-md text-sm">S</button>
-                    <button onclick="setPadding('p-12')" class="flex-1 py-1.5 bg-gray-50 hover:bg-gray-200 border border-gray-200 rounded-md text-sm">M</button>
-                    <button onclick="setPadding('p-16')" class="flex-1 py-1.5 bg-gray-50 hover:bg-gray-200 border border-gray-200 rounded-md text-sm">L</button>
-                    <button onclick="setPadding('p-24')" class="flex-1 py-1.5 bg-gray-50 hover:bg-gray-200 border border-gray-200 rounded-md text-sm">XL</button>
+                <div class="flex justify-between">
+                    <label class="block text-sm font-semibold mb-2">Padding</label>
+                    <span id="padding-val" class="text-xs text-gray-500">64px</span>
                 </div>
+                <input id="padding-range" type="range" min="16" max="128" step="4" value="64" class="w-full cursor-pointer" oninput="updatePadding(this.value)">
             </div>
             
             <!-- Toggles -->
@@ -239,11 +227,11 @@
             
             <div id="canvas-wrapper" class="bg-white shadow-2xl rounded-sm overflow-hidden ring-1 ring-black/5">
                 <!-- The actual area that gets exported -->
-                <div id="export-area" class="bg-black text-white p-16 flex flex-col justify-center relative">
+                <div id="export-area" class="bg-black text-white flex flex-col justify-center relative" style="padding: 64px;">
                     
                     <!-- Post Header -->
                     <div id="profile-section" class="flex items-center space-x-4 mb-6 z-10">
-                        <img src="https://unavatar.io/x/shressh" crossorigin="anonymous" alt="Profile picture" class="w-14 h-14 rounded-full object-cover bg-gray-800 shadow-sm border-2 border-white/10">
+                        <img src="https://pbs.twimg.com/profile_images/1991102967618084864/y3qfZdku_200x200.jpg" crossorigin="anonymous" alt="Profile picture" class="w-14 h-14 rounded-full object-cover bg-gray-800 shadow-sm border-2 border-white/10">
                         <div class="flex flex-col">
                             <span class="font-bold text-lg leading-tight tracking-tight" contenteditable="true" data-placeholder="Name">Mahesh S</span>
                             <span class="text-sm opacity-70 font-medium" contenteditable="true" data-placeholder="Handle">@shressh</span>
@@ -276,6 +264,7 @@
         const footerHandle = document.getElementById('footer-handle');
         const fontSizeRange = document.getElementById('font-size-range');
         const lineHeightRange = document.getElementById('line-height-range');
+        const paddingRange = document.getElementById('padding-range');
 
         function applyQuoteTypography(sizeValue, lineValue) {
             const safeSize = Number(sizeValue) || 24;
@@ -371,9 +360,10 @@
             quoteText.classList.add(alignClass);
         }
         // --- Padding Logic ---
-        function setPadding(paddingClass) {
-            exportArea.classList.remove('p-8', 'p-12', 'p-16', 'p-24');
-            exportArea.classList.add(paddingClass);
+        function updatePadding(val) {
+            const safePadding = Number(val) || 64;
+            exportArea.style.padding = safePadding + 'px';
+            document.getElementById('padding-val').textContent = safePadding + 'px';
         }
 
         function toggleProfileSection() {
@@ -426,6 +416,7 @@
         }
 
         applyQuoteTypography(fontSizeRange.value, lineHeightRange.value);
+        updatePadding(paddingRange.value);
         updateFooterHandle();
     </script>
 </body>
